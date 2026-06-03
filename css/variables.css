@@ -1,0 +1,41 @@
+/* ============================================
+   Process Mentor PRO — CSS Variables & Theme
+   ============================================ */
+:root {
+    --primary: #007bff;
+    --primary-hover: #0056b3;
+    --success: #28a745;
+    --danger: #dc3545;
+    --warning: #ffc107;
+    --info: #17a2b8;
+    --text: #333;
+    --text-light: #666;
+    --border: #ddd;
+    --radius: 8px;
+    --bg: #f5f7fa;
+    --bg-card: #ffffff;
+    
+    /* Group colors */
+    --group-and: #d3f9d8;
+    --group-and-border: #2b8a3e;
+    --group-and-gradient: linear-gradient(135deg, #ebfbee 0%, #d3f9d8 100%);
+    
+    --group-or: #fff3e0;
+    --group-or-border: #e65100;
+    --group-or-gradient: linear-gradient(135deg, #fff8e1 0%, #fff3e0 100%);
+    
+    --group-seq: #f3e5f5;
+    --group-seq-border: #7b1fa2;
+    --group-seq-gradient: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+    --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+    --shadow-xl: 0 10px 40px rgba(0,0,0,0.3);
+    
+    /* Transitions */
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}

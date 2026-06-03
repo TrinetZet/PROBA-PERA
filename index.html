@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Process Mentor PRO</title>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    <div class="hp-container">
+        <!-- HEADER -->
+        <header class="hp-header">
+            <h1>🧠 Process Mentor PRO</h1>
+            <div class="hp-header-actions">
+                <button class="hp-btn-icon" onclick="App.exportData()" title="Экспорт">📤</button>
+                <button class="hp-btn-icon" onclick="App.importData()" title="Импорт">📥</button>
+                <button class="hp-btn-icon" onclick="App.resetData()" title="Сбросить">🗑️</button>
+                <button class="hp-btn-icon" onclick="App.toggleFullscreen()" title="На весь экран">⛶</button>
+            </div>
+        </header>
+
+        <!-- TOAST CONTAINER -->
+        <div id="hp-toast-container"></div>
+
+        <!-- MODAL CONTAINER -->
+        <div id="hp-modal-container"></div>
+
+        <!-- ===== SECTION 1: УЧАСТНИКИ ===== -->
+        <div class="hp-accordion active">
+            <div class="hp-accordion-header">
+                <span class="hp-accordion-title">👤 Участники процесса</span>
+                <span class="hp-accordion-icon">▼</span>
+            </div>
+            <div class="hp-accordion-body">
+                <div class="hp-card">
+                    <div class="hp-card-header">
+                        <div class="hp-card-title">Список участников</div>
+                    </div>
+                    <table class="hp-table" id="table-participants">
+                        <thead>
+                            <tr>
+                                <th style="width:40%">Имя</th>
+                                <th style="width:20%">Ставка (₽/ч)</th>
+                                <th style="width:30%">Доступное время</th>
+                                <th style="width:10%"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="participants-body"></tbody>
+                    </table>
+                    <div class="hp-row mt-20">
+                        <div class="hp-form-group" style="flex:1">
+                            <input type="text" class="hp-input" id="participant-name" placeholder="Имя участника">
+                        </div>
+                        <div class="hp-form-group" style="flex:0 0 120px">
+                            <input type="number" class="hp-input" id="participant-rate" placeholder="Ставка" min="0" step="100">
+                        </div>
+                        <div class="hp-form-group" style="flex:0 0 80px">
+                            <input type="number" class="hp-input-sm" id="participant-hours" placeholder="ч" min="0" style="width:60px">
+                            <span>ч</span>
+                        </div>
+                        <div class="hp-form-group" style="flex:0 0 80px">
+                            <input type="number" class="hp-input-sm" id="participant-minutes" placeholder="м" min="0" max="59" style="width:60px">
+                            <span>м</span>
+                        </div>
+                        <div class="hp-form-group" style="flex:0 0 auto">
+                            <button class="hp-btn hp-btn-success" onclick="UI.addParticipant()">+ Добавить</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 2: РЕСУРСЫ ===== -->
+        <div class="hp-accordion">
+            <div class="hp-accordion-header">
+                <span class="hp-accordion-title">📦 Ресурсы</span>
+                <span class="hp-accordion-icon">▼</span>
+            </div>
+            <div class="hp-accordion-body">
+                <div class="hp-card">
+                    <div class="hp-card-header">
+                        <div class="hp-card-title">Список ресурсов</div>
+                    </div>
+                    <table class="hp-table" id="table-resources">
+                        <thead>
+                            <tr>
+                                <th style="width:50%">Название</th>
+                                <th style="width:30%">Стоимость (₽)</th>
+                                <th style="width:20%"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="resources-body"></tbody>
+                    </table>
+                    <div class="hp-row mt-20">
+                        <div class="hp-form-group" style="flex:1">
+                            <input type="text" class="hp-input" id="resource-name" placeholder="Название ресурса">
+                        </div>
+                        <div class="hp-form-group" style="flex:0 0 150px">
+                            <input type="number" class="hp-input" id="resource-cost" placeholder="Стоимость" min="0" step="100">
+                        </div>
+                        <div class="hp-form-group" style="flex:0 0 auto">
+                            <button class="hp-btn hp-btn-success" onclick="UI.addResource()">+ Добавить</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 3: ЭТАПЫ ===== -->
+        <div class="hp-accordion">
+            <div class="hp-accordion-header">
+                <span class="hp-accordion-title">📋 Этапы</span>
+                <span class="hp-accordion-icon">▼</span>
+            </div>
+            <div class="hp-accordion-body">
+                <div class="hp-card">
+                    <div class="hp-card-header">
+                        <div class="hp-card-title">Список этапов</div>
+                    </div>
+                    <table class="hp-table" id="table-steps">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Действие</th>
+                                <th>Ответственные</th>
+                                <th>Время</th>
+                                <th>Входы</th>
+                                <th>Выходы</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="steps-body"></tbody>
+                    </table>
+                    <div class="hp-row mt-20">
+                        <div class="hp-form-group" style="flex:1">
+                            <input type="text" class="hp-input" id="step-action" placeholder="Название этапа">
+                        </div>
+                        <div class="hp-form-group" style="flex:0 0 auto">
+                            <button class="hp-btn hp-btn-success" onclick="UI.addStep()">+ Добавить этап</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 4: СТРУКТУРА ===== -->
+        <div class="hp-accordion active">
+            <div class="hp-accordion-header">
+                <span class="hp-accordion-title">🏗️ Структура процесса</span>
+                <span class="hp-accordion-icon">▼</span>
+            </div>
+            <div class="hp-accordion-body">
+                <div class="hp-card">
+                    <div class="hp-card-header">
+                        <div class="hp-card-title">Визуальный редактор</div>
+                        <div>
+                            <button class="hp-btn hp-btn-primary hp-btn-sm" onclick="UI.showGroupModal()">📁 Группировать</button>
+                        </div>
+                    </div>
+                    <div id="steps-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 5: РАСЧЕТ ===== -->
+        <div class="hp-accordion">
+            <div class="hp-accordion-header">
+                <span class="hp-accordion-title">📊 Расчет результатов</span>
+                <span class="hp-accordion-icon">▼</span>
+            </div>
+            <div class="hp-accordion-body">
+                <div class="hp-card">
+                    <div class="hp-card-header">
+                        <div class="hp-card-title">Результаты</div>
+                        <div>
+                            <button class="hp-btn hp-btn-primary" onclick="App.calculateResults()">🧮 Рассчитать</button>
+                        </div>
+                    </div>
+                    <div id="results-summary"></div>
+                    <div id="results-participants"></div>
+                    <div id="results-impacts"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 6: ДЕКОМПОЗИЦИЯ ===== -->
+        <div class="hp-accordion">
+            <div class="hp-accordion-header">
+                <span class="hp-accordion-title">📈 Декомпозиция (графики)</span>
+                <span class="hp-accordion-icon">▼</span>
+            </div>
+            <div class="hp-accordion-body">
+                <div class="hp-card">
+                    <div class="hp-card-header">
+                        <div class="hp-card-title">Графики декомпозиции</div>
+                        <div>
+                            <button class="hp-btn hp-btn-primary" onclick="App.renderDecompositionCharts()">📊 Построить графики</button>
+                        </div>
+                    </div>
+                    
+                    <div id="decomposition-charts-vertical">
+                        <!-- Time Charts -->
+                        <div class="decomp-chart-vertical-item">
+                            <h5>⏱ Время по этапам</h5>
+                            <div class="decomp-chart-row">
+                                <div class="decomp-chart-item">
+                                    <h5>Минимальное</h5>
+                                    <canvas id="chart-decomp-time-min"></canvas>
+                                </div>
+                                <div class="decomp-chart-item">
+                                    <h5>Среднее</h5>
+                                    <canvas id="chart-decomp-time-avg"></canvas>
+                                </div>
+                                <div class="decomp-chart-item">
+                                    <h5>Максимальное</h5>
+                                    <canvas id="chart-decomp-time-max"></canvas>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:20px; flex-wrap:wrap;">
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-time-min"></canvas></div>
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-time-avg"></canvas></div>
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-time-max"></canvas></div>
+                            </div>
+                        </div>
+
+                        <!-- Cost Charts -->
+                        <div class="decomp-chart-vertical-item">
+                            <h5>💰 Стоимость по этапам</h5>
+                            <div style="display:flex; gap:20px; flex-wrap:wrap;">
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-cost-min"></canvas></div>
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-cost-avg"></canvas></div>
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-cost-max"></canvas></div>
+                            </div>
+                        </div>
+
+                        <!-- Man-Hours Charts -->
+                        <div class="decomp-chart-vertical-item">
+                            <h5>👥 Человеко-часы по этапам</h5>
+                            <div style="display:flex; gap:20px; flex-wrap:wrap;">
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-mh-min"></canvas></div>
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-mh-avg"></canvas></div>
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-mh-max"></canvas></div>
+                            </div>
+                        </div>
+
+                        <!-- Participant Charts -->
+                        <div class="decomp-chart-vertical-item">
+                            <h5>👤 Распределение по участникам</h5>
+                            <div style="display:flex; gap:20px; flex-wrap:wrap;">
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-time-participants"></canvas></div>
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-cost-participants"></canvas></div>
+                                <div style="flex:1;min-width:300px;"><canvas id="chart-decomp-mh-participants"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/modules/state.js"></script>
+    <script src="js/modules/calculations.js"></script>
+    <script src="js/modules/ui.js"></script>
+    <script src="js/modules/dragdrop.js"></script>
+    <script src="js/modules/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
